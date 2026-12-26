@@ -324,6 +324,18 @@ body[data-mode="online"] .pve-only,
 body[data-mode="puzzle"] .pve-only,
 body[data-mode="daily"] .pve-only { display: none; }
 
+/* 🧑‍🤝‍🧑 接力玩法(2026-12-26):只服務本機雙人,其餘模式一律藏掉(與上面 .pve-only 相反) */
+body:not([data-mode="pvp"]) .pvp-only { display: none; }
+
+/* 輪到：黑隊 第 N 位 —— 跟 .status 同樣大小,金色字加粗,跟主狀態列分開一行但不佔太多高度 */
+.relay-status {
+  margin: -4px 0 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #b9772f;
+}
+.relay-status[hidden] { display: none; }
+
 /* ===== Scene & board ===== */
 .scene-wrap {
   min-height: 760px;

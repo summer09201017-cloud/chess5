@@ -19,7 +19,7 @@ assert.match(index, /<title>3D 五子棋<\/title>/);
 assert.match(index, /<script type="module" src="script\.js"><\/script>/);
 assert.equal(manifest.name, "3D 五子棋");
 assert.match(serviceWorker, /game-rules\.js/);
-assert.match(serviceWorker, /gomoku-pwa-v32/);
+assert.match(serviceWorker, /gomoku-pwa-v33/);
 assert.match(serviceWorker, /"\.\/dice-toss\.js"/, "🎲 dice-toss.js 是 script.js 的 import ⇒ 必須進 SW 快取");
 // 0914 全艦隊:CF 把 /index.html 308 到 / ⇒ 名單/退路有 index.html 就會快取到 redirected 回應 ⇒ 裝成 App 開就 ERR_FAILED(3D-Chess 實錘)
 assert.doesNotMatch(serviceWorker.replace(/^\s*\/\/.*$/gm, ""), /["'](\.\/|\/)?index\.html["']/, "service-worker.js 的名單 / 退路不得出現 index.html(只准 ./)");
@@ -185,5 +185,22 @@ assert.match(script, /function setViewMode\(/);
 assert.match(script, /function applyViewMode\(/);
 assert.match(script, /viewMode,\s*\n\s*\};/, "viewMode 要進 gomoku.settings(換模式要記住)");
 assert.match(script, /if \(viewMode === "2d"\) return;/, "2D 時拖曳旋轉要早退");
+
+/* ══ 🧑‍🤝‍🧑 接力玩法(2026-12-26,使用者原話「一人一手的接力玩法，直接做」)══
+   只服務本機雙人:開關 / 每隊人數 / 提示行三件都要在,而且只准掛 .pvp-only(其他模式藏掉),
+   relay.js 是 script.js 的 import ⇒ 一定要進 SW 快取,否則離線開本機雙人會整支 script 載不起來。 */
+assert.match(index, /id="relayToggle"/, "index.html 缺 #relayToggle(接力玩法開關)");
+assert.match(index, /id="relayTeamSize"/, "index.html 缺 #relayTeamSize(每隊人數)");
+assert.match(index, /id="relayStatus"/, "index.html 缺 #relayStatus(那一行提示)");
+assert.match(index, /id="relayStatus"[^>]*hidden/, "#relayStatus 預設要 hidden —— 沒開接力時不要出現");
+assert.match(index, /class="check-row pvp-only"[\s\S]{0,80}id="relayToggle"/, "接力開關只准在本機雙人出現(pvp-only)");
+assert.match(index, /id="relayTeamSize" class="pvp-only"/, "每隊人數只准在本機雙人出現(pvp-only)");
+assert.match(script, /from "\.\/relay\.js"/);
+assert.match(serviceWorker, /"\.\/relay\.js"/, "🧑‍🤝‍🧑 relay.js 是 script.js 的 import ⇒ 必須進 SW 快取");
+assert.match(script, /function updateRelayStatus\(/);
+// 位子永遠從 moveHistory 當場算(不是另存一份進度)⇒ 悔棋天然正確;守「沒有另外一份 relayIndex/relayPos 狀態」
+assert.doesNotMatch(script, /let relay(Index|Pos)/i, "位子不准另外存狀態,要從 moveHistory 當場算(否則悔棋要另外寫同步,容易漏改)");
+assert.match(script, /function updateStatus\(t\) \{ statusEl\.textContent = t; syncPet\(\); updateRelayStatus\(\); \}/,
+  "updateStatus 每次都要連帶更新接力提示行(涵蓋重開/換模式/落子換手/悔棋/重做/結束所有時機)");
 
 console.log("static tests passed");

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>預覽：五子棋接力玩法</title>
+<style>
+  body { margin:0; padding:18px; font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+    background:#fff8ea; color:#27180c; font-size:18px; line-height:1.6; }
+  h1 { font-size:1.5rem; margin:0 0 6px; }
+  h2 { font-size:1.2rem; margin:28px 0 8px; border-left:6px solid #b9772f; padding-left:10px; }
+  .tag { display:inline-block; background:#b9772f; color:#fff; border-radius:8px; padding:2px 10px; font-size:0.9rem; margin-bottom:14px; }
+  .pair { display:flex; flex-wrap:wrap; gap:14px; margin:10px 0; }
+  figure { margin:0; flex:1 1 260px; max-width:360px; background:#fff; border:1px solid #e3cfa6; border-radius:12px; padding:8px; }
+  figure img { width:100%; border-radius:8px; display:block; }
+  figcaption { text-align:center; font-weight:700; margin-top:6px; font-size:0.95rem; }
+  .before figcaption { color:#8a6a3a; }
+  .after figcaption { color:#a53b1f; }
+  ul { padding-left:1.3em; }
+  li { margin-bottom:8px; }
+  .box { background:#fff; border:1px solid #e3cfa6; border-radius:12px; padding:14px 16px; margin:12px 0; }
+  .warn { border-color:#e0a24a; background:#fff6e8; }
+  .note { font-size:0.92rem; color:#6b5331; }
+</style>
+</head>
+<body>
+  <h1>🀄 五子棋加了「接力玩法」的預覽</h1>
+  <span class="tag">只是預覽，還沒上線</span>
+
+  <div class="box">
+    <p>這次加的功能：<b>本機雙人對戰</b>可以開「接力」——跟朋友或家人分組玩，
+    黑隊、白隊各出 <b>2~4 個人</b>，同一隊的人輪流下，<b>每人只下一手就換下一位</b>。
+    棋的規則完全不變，只是畫面上多一行提示「現在輪到哪一隊的第幾位」。</p>
+    <p>適合小組聚會、家庭聚會這種人比棋盤上的「兩個人」還多的場合。</p>
+  </div>
+
+  <h2>① 設定的地方（左側「對戰模式」面板）</h2>
+  <p>選「本機雙人對戰」後，禁手下面多了兩個設定：一個開關「接力玩法」、一個下拉選單「每隊人數」（預設 2 人，最多 4 人）。</p>
+  <div class="pair">
+    <figure class="before"><img src="改前-設定處.jpg" alt="改前的對戰模式設定"><figcaption>改前</figcaption></figure>
+    <figure class="after"><img src="改後-設定處.jpg" alt="改後的對戰模式設定，多了接力玩法與每隊人數"><figcaption>改後（多了接力玩法、每隊人數）</figcaption></figure>
+  </div>
+
+  <h2>② 下棋時的提示（開了接力、下到第三手）</h2>
+  <p>開了接力以後，狀態列下面會多一行金色的字，例如「輪到：白隊 第 2 位」，提醒現在該換誰下。沒開接力就完全看不到這一行，跟原來一模一樣。</p>
+  <div class="pair">
+    <figure class="before"><img src="改前-第三手.jpg" alt="改前，下到第三手，沒有額外提示"><figcaption>改前（沒有接力提示）</figcaption></figure>
+    <figure class="after"><img src="改後-第三手.jpg" alt="改後，下到第三手，多一行輪到：白隊 第 2 位"><figcaption>改後（多一行「輪到：白隊 第 2 位」）</figcaption></figure>
+  </div>
+
+  <h2>怎麼開接力</h2>
+  <ul>
+    <li>左側選單「對戰模式」→「對戰類型」選「本機雙人對戰」。</li>
+    <li>勾選「🧑‍🤝‍🧑 接力玩法」。</li>
+    <li>「每隊人數」選 2、3 或 4 人（兩隊人數一樣多）。</li>
+    <li>開始下棋：黑隊第 1 位先下一手，換白隊第 1 位，再換黑隊第 2 位……輪完一圈又回到第 1 位，一直循環。</li>
+    <li>按「悔棋」會連同「輪到第幾位」一起退回去，不會錯亂。</li>
+  </ul>
+
+  <h2>哪些模式沒有開放</h2>
+  <ul>
+    <li><b>單人 vs 電腦</b>：不開放（接力是給「人對人」玩的，電腦還是電腦）。</li>
+    <li><b>線上對戰</b>：不開放（這個功能是設計給同一台裝置、同一個房間裡的人輪流下的）。</li>
+    <li>殘局解謎、每日挑戰：也不開放。</li>
+  </ul>
+
+  <div class="box warn">
+    <h2 style="margin-top:0">還沒驗到 / 沒把握的地方</h2>
+    <ul>
+      <li>全螢幕浮動工具列（手機點放大鈕後看到的那排小按鈕）目前<b>不會</b>顯示接力提示那一行文字，只有一般的狀態列會浮出來。小組聚會若常用全螢幕模式，這裡暫時看不到「輪到第幾位」。</li>
+      <li>只在桌機瀏覽器的無頭模式下驗證過版面；還沒有用真的手機實機點一次。</li>
+      <li>「每隊人數」中途換成不同數字（例如下到一半從 2 人改成 3 人），位子是直接照新的人數重新計算，沒有另外提醒「人數換了」——這種中途改設定的情境還沒特別設計過。</li>
+      <li>黑隊、白隊目前共用同一個「每隊人數」，沒有做成「黑隊 3 人、白隊 2 人」這種兩隊人數不同的玩法（當初設計就是只要一個數字，若有需要兩隊人數不同，要再討論）。</li>
+    </ul>
+  </div>
+
+  <p class="note">這份預覽在分支 <code>preview/relay-mode</code> 上做，還沒合併、沒推上線、沒部署。
+  點頭之後才會照專案的正式出版流程上線。</p>
+</body>
+</html>

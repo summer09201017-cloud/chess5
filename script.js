@@ -6,6 +6,7 @@ import { solve as puzzleSolve, bestDefence as puzzleBestDefence } from "./puzzle
 import { pickDailySet, dailyKey, shiftKey, DAILY_KEEP_DAYS } from "./daily-picker.js";
 import { pickAiLine, situationFromShape } from "./commentary.js";
 import { tossForOrder, topFace } from "./dice-toss.js";   // 🎲 擲骰 / 🪙 擲硬幣決定先後(v31;正本在 skills repo dice-coin-toss/assets,站內不改)   // 🤖 電腦口白(純函式,句庫與挑句規則在那支;本檔只管什麼時候講)
+import { relayPosition, relayStatusText, clampTeamSize } from "./relay.js";   // 🧑‍🤝‍🧑 接力玩法(本機雙人專用;純函式,位子由 moveHistory 當場算出,悔棋天然正確)
 
 /* ============================================================
  * 3D 五子棋 — 全功能版
@@ -87,6 +88,8 @@ let aiTimer = null;
 let aiGen = 0;                 // 🧵 電腦這一手的世代:Worker 回來時世代不同(重開/換模式後)一律丟掉
 let hintBusy = false;          // 🧵 提示在 Worker 算的期間,再按不重算
 let mode = "pve";              // pve | pvp | online | puzzle | daily
+let relayOn = false;         // 🧑‍🤝‍🧑 接力玩法(只服務本機雙人):同隊輪流下,一人一手交給隊友
+let relayTeamSize = 2;       // 每隊人數 2~4(預設 2);黑白隊共用同一個數字;位子永遠從 moveHistory 當場算(見 relay.js)
 let humanColor = "black";   // 這一局你實際執的顏色(永遠是 black / white)
 let colorChoice = "black";  // 選單值:black / white / random / dice / coin —— 每局開局才解成 humanColor(v31 起分開,以前 random 解一次就被蓋掉)
 let tossTok = 0;            // 🎲 擲骰局號:新局 / 換模式就 +1,舊的擲骰結果回來一律作廢
@@ -165,6 +168,9 @@ const pauseVeil = $("pauseVeil");
 const pauseResumeBtn = $("pauseResumeBtn");
 const aiVoiceToggle = $("aiVoiceToggle");
 const resumeBtn = $("resumeBtn");
+const relayToggle = $("relayToggle");
+const relayTeamSizeSelect = $("relayTeamSize");
+const relayStatusEl = $("relayStatus");
 const commentaryBubble = $("commentaryBubble");
 const weatherCanvas = $("weatherCanvas");
 const confettiCanvas = $("confettiCanvas");
@@ -1298,6 +1304,8 @@ function loadPersistedSettings() {
     if (typeof raw.forbidden === "boolean") forbiddenOn = raw.forbidden;
     if (raw.timer != null) perMoveSeconds = raw.timer;
     if (raw.viewMode === "2d" || raw.viewMode === "3d") viewMode = raw.viewMode;   // 🧊 3D/2D(套用在開機的 applyViewMode)
+    if (typeof raw.relayOn === "boolean") relayOn = raw.relayOn;   // 🧑‍🤝‍🧑 接力玩法
+    if (raw.relayTeamSize != null) relayTeamSize = clampTeamSize(raw.relayTeamSize);
   } catch {}
   CELL_RATIO = (1 - MARGIN_RATIO * 2) / (BOARD_SIZE - 1);
   HOTSPOT_RATIO = CELL_RATIO * 1.0;
@@ -1314,6 +1322,8 @@ function loadPersistedSettings() {
   if (aiVoiceToggle) aiVoiceToggle.checked = aiVoiceOn;
   document.body.dataset.mode = mode;
   document.querySelectorAll('input[name="playerColor"]').forEach(r => r.checked = (r.value === colorChoice));
+  if (relayToggle) relayToggle.checked = relayOn;
+  if (relayTeamSizeSelect) relayTeamSizeSelect.value = String(relayTeamSize);
 }
 function saveSettings() {
   const data = {
@@ -1329,6 +1339,8 @@ function saveSettings() {
     colorChoice,
     forbidden: forbiddenOn,
     timer: perMoveSeconds,
+    relayOn,
+    relayTeamSize,
     viewMode,
   };
   try { localStorage.setItem("gomoku.settings", JSON.stringify(data)); } catch {}
@@ -2305,6 +2317,19 @@ function attachEvents() {
     saveSettings();
   });
 
+  // 🧑‍🤝‍🧑 接力玩法(只服務本機雙人):開關與每隊人數,改了馬上重算那一行提示(位子永遠從 moveHistory 當場算)
+  if (relayToggle) relayToggle.addEventListener("change", () => {
+    relayOn = relayToggle.checked;
+    saveSettings();
+    updateRelayStatus();
+  });
+  if (relayTeamSizeSelect) relayTeamSizeSelect.addEventListener("change", () => {
+    relayTeamSize = clampTeamSize(relayTeamSizeSelect.value);
+    relayTeamSizeSelect.value = String(relayTeamSize);
+    saveSettings();
+    updateRelayStatus();
+  });
+
   timerModeSelect.addEventListener("change", () => {
     perMoveSeconds = Number(timerModeSelect.value);
     saveSettings();
@@ -2616,7 +2641,22 @@ function petGameOver(result) {
   else pet.react("lose", "lose", 300);
 }
 
-function updateStatus(t) { statusEl.textContent = t; syncPet(); }
+function updateStatus(t) { statusEl.textContent = t; syncPet(); updateRelayStatus(); }
+
+/* 🧑‍🤝‍🧑 接力玩法(本機雙人專用):多一行清楚的提示「輪到：黑隊 第 2 位」。
+   只服務 mode === "pvp";位子由 relay.js 純函式從 moveHistory 當場算出(不是另存一份進度)
+   ⇒ 悔棋 / 重做時這一行自動跟著對,不必另外寫同步程式。每次 updateStatus() 都會呼叫到這裡,
+   涵蓋重新開始 / 換模式 / 落子換手 / 悔棋 / 重做 / 結束對局所有時機。 */
+function updateRelayStatus() {
+  if (!relayStatusEl) return;
+  if (mode !== "pvp" || !relayOn || gameOver || replayIndex !== null) {
+    relayStatusEl.hidden = true;
+    return;
+  }
+  const pos = relayPosition(moveHistory, currentPlayer, relayTeamSize);
+  relayStatusEl.textContent = relayStatusText(currentPlayer, pos);
+  relayStatusEl.hidden = false;
+}
 
 /* ---------- 🏷 版本號徽章(艦隊鐵則⑦,0906;index.html 只放容器,邏輯在這) ----------
    問「正在控制本頁的 SW」拿版本 = 你手上真的在跑的那一版;頁面不寫死任何版號(不會漂;tests/vertag.test.mjs 釘死)。

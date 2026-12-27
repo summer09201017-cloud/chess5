@@ -19,7 +19,10 @@ assert.match(index, /<title>3D 五子棋<\/title>/);
 assert.match(index, /<script type="module" src="script\.js"><\/script>/);
 assert.equal(manifest.name, "3D 五子棋");
 assert.match(serviceWorker, /game-rules\.js/);
-assert.match(serviceWorker, /gomoku-pwa-v33/);
+assert.match(serviceWorker, /gomoku-pwa-v34/);
+// v34:開接力時,上面那行「輪到 X棋玩家」跟接力那行重複 ⇒ 收掉上面那行;不是「輪到…」的訊息(勝負、禁手)照常顯示;關接力要放回來
+assert.match(script, /statusEl\.hidden = \/\^輪到\/\.test\(statusEl\.textContent\)/, "開接力時要收掉重複的「輪到…」那一行");
+assert.match(script, /relayStatusEl\.hidden = true;\s*statusEl\.hidden = false;/, "沒開接力(或終局、回放)時,原本那一行一定要放回來");
 assert.match(serviceWorker, /"\.\/dice-toss\.js"/, "🎲 dice-toss.js 是 script.js 的 import ⇒ 必須進 SW 快取");
 // 0914 全艦隊:CF 把 /index.html 308 到 / ⇒ 名單/退路有 index.html 就會快取到 redirected 回應 ⇒ 裝成 App 開就 ERR_FAILED(3D-Chess 實錘)
 assert.doesNotMatch(serviceWorker.replace(/^\s*\/\/.*$/gm, ""), /["'](\.\/|\/)?index\.html["']/, "service-worker.js 的名單 / 退路不得出現 index.html(只准 ./)");

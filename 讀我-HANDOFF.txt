@@ -3,6 +3,17 @@
                                      前一版:2026-09-20(agape250 機・Fable 5.1:🧊 3D 立體 / 2D 平面 一鍵切換;SW v30)・2026-09-14(HFP 機:🩹 拔掉 index.html 進 SW 快取地雷;SW v29)・2026-09-14(HFP 機:🎥 重置視角;SW v28)・2026-09-10(agape250 機・Sonnet 5:🗂 全螢幕工具列可收起;SW v27)
 ================================================================================
 
+★★★★★ 2026-12-28(HFP 機(家裡)・Fable 5.2・休閒遊戲三家分析那一場)🧑‍🤝‍🧑 接力玩法 —— SW v32 → v33 已上線;v34 在預覽分支等使用者點頭
+  已上線(12/26,使用者看過預覽回「上線」;線上 5-chess.pages.dev 驗到 gomoku-pwa-v33、relay.js 200):
+    本機雙人多「接力玩法」:黑隊、白隊各 2~4 人,一人一手交給隊友;棋盤上方多一行「輪到:白隊 第 2 位」。
+    位子從 moveHistory 當場算(relay.js,純函式),悔棋自然跟著退。對電腦、線上、殘局、每日不開放。
+  還沒上線(分支 preview/relay-one-line,工作樹 ../chess5-preview-relay2,SW v34):
+    開接力時原本那行「輪到 白棋玩家」跟接力那行重複 ⇒ 收掉上面那行,只在它是「輪到…」時收;勝負、禁手訊息照常。
+    npm run verify 全過;本機真瀏覽器 7 項過(開接力只剩一行、關掉放回來、分出勝負照常)。
+    ⚠ 改了樣子 ⇒ 照使用者規矩,他看過 預覽/第34版-改後-第三手.jpg 點頭才合併與 npm run deploy。
+  沒驗的:真手機;全螢幕浮動工具列不會顯示「第幾位」;兩隊人數只能一樣。
+  ⚠ scripts/smoke-*.mjs 預設借的 playwright 路徑是喬治機的;家裡機要設 PLAYWRIGHT_PATH(例:Desktop/hfpc-verse-card/node_modules/playwright/index.mjs)。
+
 ★★★★★ 2026-09-30(HFP 機(hostname DEYI)・Opus 5.5・session_014kJynPTaeG46ZUcFsQbheJ 做、0930-chess5擲骰-家裡 場補交接)🎲 擲骰 / 擲硬幣決定先後 —— SW v30 → v31 ★★★★★
   由來:大表「擲骰佇列」骰5(skill dice-coin-toss)。開工前 grep:選單本來就有 我下黑棋 / 我下白棋 / 隨機,執白時電腦先下天元 ⇒ S 級。
   做了什麼(commit f09e2c1,2026-09-30 02:01):

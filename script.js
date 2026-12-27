@@ -2651,11 +2651,14 @@ function updateRelayStatus() {
   if (!relayStatusEl) return;
   if (mode !== "pvp" || !relayOn || gameOver || replayIndex !== null) {
     relayStatusEl.hidden = true;
+    statusEl.hidden = false;
     return;
   }
   const pos = relayPosition(moveHistory, currentPlayer, relayTeamSize);
   relayStatusEl.textContent = relayStatusText(currentPlayer, pos);
   relayStatusEl.hidden = false;
+  // v34:上面那行「輪到 白棋玩家」跟這一行意思重複 ⇒ 只在它是「輪到…」時收掉;勝負、禁手這類訊息照常顯示
+  statusEl.hidden = /^輪到/.test(statusEl.textContent);
 }
 
 /* ---------- 🏷 版本號徽章(艦隊鐵則⑦,0906;index.html 只放容器,邏輯在這) ----------
